@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Leitor - Sistema de Biblioteca</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/leitor.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-book-open"></i>
+            <span>Sistema de Biblioteca</span>
+        </div>
+        <div class="navbar-menu">
+            <span class="user-info">
+                <i class="fas fa-user"></i>
+                <span id="userName">Leitor</span>
+            </span>
+            <button class="btn btn-secondary" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Sair
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-book-reader"></i> Minha Biblioteca</h1>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('catalogo')">
+                <i class="fas fa-book"></i> Catálogo de Livros
+            </button>
+            <button class="tab-button" onclick="showTab('emprestimos')">
+                <i class="fas fa-bookmark"></i> Meus Empréstimos
+            </button>
+            <button class="tab-button" onclick="showTab('historico')">
+                <i class="fas fa-history"></i> Histórico
+            </button>
+        </div>
+
+        <!-- Tab: Catálogo de Livros -->
+        <div id="catalogo-tab" class="tab-content active">
+            <div class="section-header">
+                <h2><i class="fas fa-book"></i> Catálogo de Livros</h2>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchBooks" placeholder="Buscar livros por título, autor, categoria ou ISBN...">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="filter-section">
+                <select id="filterCategoria" onchange="applyFilters()">
+                    <option value="">Todas as categorias</option>
+                </select>
+                <select id="filterDisponibilidade" onchange="applyFilters()">
+                    <option value="">Todos</option>
+                    <option value="disponivel">Apenas disponíveis</option>
+                </select>
+            </div>
+
+            <div class="alert alert-info" id="catalogoLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando livros...
+            </div>
+
+            <div id="catalogoList" class="books-grid"></div>
+        </div>
+
+        <!-- Tab: Meus Empréstimos -->
+        <div id="emprestimos-tab" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-bookmark"></i> Meus Empréstimos Ativos</h2>
+            </div>
+
+            <div class="alert alert-info" id="emprestimosLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando empréstimos...
+            </div>
+
+            <div id="emprestimosList" class="emprestimos-container"></div>
+        </div>
+
+        <!-- Tab: Histórico -->
+        <div id="historico-tab" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-history"></i> Histórico de Empréstimos</h2>
+            </div>
+
+            <div class="alert alert-info" id="historicoLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando histórico...
+            </div>
+
+            <div id="historicoList" class="table-container"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Detalhes do Livro -->
+    <div id="bookDetailsModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2><i class="fas fa-book"></i> Detalhes do Livro</h2>
+                <button class="close-btn" onclick="closeBookDetailsModal()">&times;</button>
+            </div>
+            <div id="bookDetailsContent" class="book-details">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeBookDetailsModal()">Fechar</button>
+                <button type="button" id="solicitarEmprestimoBtn" class="btn btn-primary"
+                    onclick="solicitarEmprestimo()">
+                    <i class="fas fa-hand-holding"></i> Solicitar Empréstimo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/leitor.js"></script>
+</body>
+
+</html>

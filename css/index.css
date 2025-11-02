@@ -1,0 +1,10 @@
+/* ===== ESTILOS ESPECÍFICOS DA PÁGINA DE LOGIN (index.html) ===== */
+
+/* Estilos já estão no style.css - apenas estilos inline desta página */
+.login-footer p:last-child {
+    margin-top: 10px;
+}
+
+.login-footer a[href="instrucoes.html"] {
+    color: var(--warning-color);
+}

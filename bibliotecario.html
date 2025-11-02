@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Bibliotecário - Sistema de Biblioteca</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/bibliotecario.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-book-open"></i>
+            <span>Sistema de Biblioteca</span>
+        </div>
+        <div class="navbar-menu">
+            <span class="user-info">
+                <i class="fas fa-user-tie"></i>
+                <span id="userName">Bibliotecário</span>
+            </span>
+            <button class="btn btn-secondary" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Sair
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Dashboard do Bibliotecário</h1>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('livros')">
+                <i class="fas fa-book"></i> Gerenciar Livros
+            </button>
+            <button class="tab-button" onclick="showTab('devolucoes')">
+                <i class="fas fa-undo"></i> Aprovar Devoluções
+            </button>
+            <button class="tab-button" onclick="showTab('emprestimos')">
+                <i class="fas fa-list"></i> Empréstimos Ativos
+            </button>
+        </div>
+
+        <!-- Tab: Gerenciar Livros -->
+        <div id="livros-tab" class="tab-content active">
+            <div class="section-header">
+                <h2><i class="fas fa-book"></i> Gerenciar Livros</h2>
+                <button class="btn btn-primary" onclick="showAddBookModal()">
+                    <i class="fas fa-plus"></i> Adicionar Livro
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchBooks" placeholder="Buscar livros por título, autor ou ISBN...">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="alert alert-info" id="booksLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando livros...
+            </div>
+
+            <div id="booksList" class="books-grid"></div>
+        </div>
+
+        <!-- Tab: Aprovar Devoluções -->
+        <div id="devolucoes-tab" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-undo"></i> Solicitações de Devolução</h2>
+            </div>
+
+            <div class="alert alert-info" id="devolucoesLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando solicitações...
+            </div>
+
+            <div id="devolucoesList" class="table-container"></div>
+        </div>
+
+        <!-- Tab: Empréstimos Ativos -->
+        <div id="emprestimos-tab" class="tab-content">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> Empréstimos Ativos</h2>
+            </div>
+
+            <div class="alert alert-info" id="emprestimosLoading">
+                <i class="fas fa-spinner fa-spin"></i> Carregando empréstimos...
+            </div>
+
+            <div id="emprestimosList" class="table-container"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Adicionar/Editar Livro -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-plus"></i> Adicionar Livro</h2>
+                <button class="close-btn" onclick="closeBookModal()">&times;</button>
+            </div>
+            <form id="bookForm">
+                <input type="hidden" id="bookId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="titulo">Título *</label>
+                        <input type="text" id="titulo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="autor">Autor *</label>
+                        <input type="text" id="autor" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="isbn">ISBN *</label>
+                        <input type="text" id="isbn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editora">Editora</label>
+                        <input type="text" id="editora">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="anoPublicacao">Ano de Publicação</label>
+                        <input type="number" id="anoPublicacao" min="1000" max="2100">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoria">Categoria</label>
+                        <input type="text" id="categoria">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quantidadeTotal">Quantidade Total *</label>
+                        <input type="number" id="quantidadeTotal" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="localizacao">Localização</label>
+                        <input type="text" id="localizacao" placeholder="Ex: Estante A, Prateleira 3">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" rows="3"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeBookModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/bibliotecario.js"></script>
+</body>
+
+</html>
