@@ -31,17 +31,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Faz requisição de login para a API
-            const response = await api.post(API_CONFIG.ENDPOINTS.LOGIN, {
-                email,
+            // O back-end espera: email, senha, tipo
+            const payload = {
+                email: email,
                 senha: password,
                 tipo: userType
-            });
+            };
+
+            console.log('Enviando login:', { email, tipo: userType });
+
+            const response = await api.post(API_CONFIG.ENDPOINTS.LOGIN, payload);
+
+            console.log('Resposta do login:', response);
+
+            // Normaliza o response do usuário
+            const user = response.user || response.usuario;
+            const token = response.token || response.accessToken;
+
+            if (!token || !user) {
+                throw new Error('Resposta inválida do servidor');
+            }
+
+            // Normaliza o tipo de usuário
+            if (user.role && !user.tipo) {
+                user.tipo = user.role === 'librarian' ? 'bibliotecario' : 'leitor';
+            }
+            if (user.name && !user.nome) {
+                user.nome = user.name;
+            }
 
             // Salva token e informações do usuário
-            auth.saveLogin(response.token, response.user);
+            auth.saveLogin(token, user);
 
             // Redireciona para a página apropriada
-            if (userType === 'bibliotecario') {
+            const finalUserType = user.tipo || user.role;
+            if (finalUserType === 'bibliotecario' || finalUserType === 'librarian') {
                 window.location.href = 'bibliotecario.html';
             } else {
                 window.location.href = 'leitor.html';

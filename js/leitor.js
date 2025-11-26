@@ -54,7 +54,8 @@ async function loadCatalogo() {
         utils.showLoading('catalogoLoading');
 
         const response = await api.get(API_CONFIG.ENDPOINTS.LIVROS);
-        allCatalogo = response.livros || response;
+        const rawBooks = response.livros || response.books || response;
+        allCatalogo = rawBooks.map(book => utils.normalizeBook(book));
 
         // Popula filtro de categorias
         populateCategories();
@@ -312,10 +313,15 @@ async function loadMeusEmprestimos() {
         utils.showLoading('emprestimosLoading');
 
         const response = await api.get(API_CONFIG.ENDPOINTS.MEUS_EMPRESTIMOS);
-        const emprestimos = response.emprestimos || response;
+        const rawLoans = response.emprestimos || response.loans || response;
+        const emprestimos = rawLoans.map(loan => utils.normalizeLoan(loan));
 
         // Filtra apenas empréstimos ativos
-        const ativos = emprestimos.filter(e => e.status === 'ativo' || e.status === 'pendente_devolucao');
+        const ativos = emprestimos.filter(e =>
+            e.status === 'active' || e.status === 'ativo' ||
+            e.status === 'approved' || e.status === 'aprovado' ||
+            e.status === 'pending_return' || e.status === 'pendente_devolucao'
+        );
 
         displayMeusEmprestimos(ativos);
         utils.hideLoading('emprestimosLoading');
@@ -429,7 +435,8 @@ async function loadHistorico() {
         utils.showLoading('historicoLoading');
 
         const response = await api.get(API_CONFIG.ENDPOINTS.HISTORICO);
-        const historico = response.historico || response;
+        const rawLoans = response.historico || response.loans || response;
+        const historico = rawLoans.map(loan => utils.normalizeLoan(loan));
 
         displayHistorico(historico);
         utils.hideLoading('historicoLoading');

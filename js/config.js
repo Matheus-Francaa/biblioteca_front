@@ -1,29 +1,32 @@
 // Configuração da API Backend
 const API_CONFIG = {
     BASE_URL: 'http://localhost:3000/api', // Altere para o endereço do seu backend
-    DEV_MODE: true, // MODO DESENVOLVIMENTO: true = sem backend | false = com backend
+    DEV_MODE: false, // MODO DESENVOLVIMENTO: true = sem backend | false = com backend
     ENDPOINTS: {
         // Autenticação
         LOGIN: '/auth/login',
-        CADASTRO: '/auth/cadastro',
+        CADASTRO: '/auth/register',
+        PERFIL: '/auth/profile',
 
         // Livros
-        LIVROS: '/livros',
-        LIVRO_BY_ID: (id) => `/livros/${id}`,
+        LIVROS: '/books',
+        LIVRO_BY_ID: (id) => `/books/${id}`,
 
         // Empréstimos
-        EMPRESTIMOS: '/emprestimos',
-        EMPRESTIMO_BY_ID: (id) => `/emprestimos/${id}`,
-        MEUS_EMPRESTIMOS: '/emprestimos/meus',
-        SOLICITAR_EMPRESTIMO: '/emprestimos/solicitar',
-        SOLICITAR_DEVOLUCAO: (id) => `/emprestimos/${id}/solicitar-devolucao`,
-        APROVAR_DEVOLUCAO: (id) => `/emprestimos/${id}/aprovar-devolucao`,
+        EMPRESTIMOS: '/loans',
+        EMPRESTIMO_BY_ID: (id) => `/loans/${id}`,
+        MEUS_EMPRESTIMOS: '/loans/my-loans',
+        SOLICITAR_EMPRESTIMO: '/loans/request',
+        SOLICITAR_DEVOLUCAO: (id) => `/loans/${id}/return`,
+        APROVAR_EMPRESTIMO: (id) => `/loans/${id}/approve`,
+        REJEITAR_EMPRESTIMO: (id) => `/loans/${id}/reject`,
+        APROVAR_DEVOLUCAO: (id) => `/loans/${id}/approve-return`,
 
-        // Devoluções pendentes (para bibliotecário)
-        DEVOLUCOES_PENDENTES: '/emprestimos/devolucoes-pendentes',
+        // Devoluções pendentes (para bibliotecário) - não existe endpoint específico, usar /loans com filtro
+        DEVOLUCOES_PENDENTES: '/loans',
 
-        // Histórico
-        HISTORICO: '/emprestimos/historico'
+        // Histórico - usar /loans/my-loans para leitores
+        HISTORICO: '/loans/my-loans'
     }
 };
 
@@ -47,10 +50,26 @@ const api = {
 
         try {
             const response = await fetch(`${API_CONFIG.BASE_URL}${endpoint}`, config);
-            const data = await response.json();
+
+            // Log para debug
+            console.log('Response status:', response.status);
+            console.log('Response URL:', response.url);
+
+            let data;
+            try {
+                data = await response.json();
+            } catch (jsonError) {
+                console.error('Erro ao fazer parse do JSON:', jsonError);
+                const text = await response.text();
+                console.error('Resposta recebida (texto):', text);
+                throw new Error(`Erro ao processar resposta do servidor: ${text.substring(0, 100)}`);
+            }
+
+            // Log da resposta
+            console.log('Response data:', data);
 
             if (!response.ok) {
-                throw new Error(data.message || 'Erro na requisição');
+                throw new Error(data.message || data.error || `Erro ${response.status}: ${response.statusText}`);
             }
 
             return data;
@@ -404,5 +423,62 @@ const utils = {
             clearTimeout(timeout);
             timeout = setTimeout(later, wait);
         };
+    },
+
+    // Normaliza os nomes de campos do back-end (inglês) para português
+    normalizeBook(book) {
+        if (!book) return null;
+        return {
+            id: book.id,
+            titulo: book.titulo || book.title,
+            autor: book.autor || book.author,
+            isbn: book.isbn,
+            editora: book.editora || book.publisher,
+            anoPublicacao: book.anoPublicacao || book.year || book.publicationYear,
+            categoria: book.categoria || book.category,
+            quantidadeTotal: book.quantidadeTotal || book.totalQuantity || book.quantity,
+            quantidadeDisponivel: book.quantidadeDisponivel || book.availableQuantity || book.available,
+            localizacao: book.localizacao || book.location,
+            descricao: book.descricao || book.description
+        };
+    },
+
+    normalizeLoan(loan) {
+        if (!loan) return null;
+        return {
+            id: loan.id,
+            livroId: loan.livroId || loan.bookId,
+            leitorId: loan.leitorId || loan.userId || loan.readerId,
+            dataEmprestimo: loan.dataEmprestimo || loan.loanDate || loan.createdAt,
+            dataLimite: loan.dataLimite || loan.dueDate || loan.returnDate,
+            dataDevolucao: loan.dataDevolucao || loan.returnedDate || loan.actualReturnDate,
+            dataSolicitacaoDevolucao: loan.dataSolicitacaoDevolucao || loan.returnRequestDate,
+            status: this.normalizeStatus(loan.status),
+            livro: loan.livro || loan.book ? this.normalizeBook(loan.livro || loan.book) : null,
+            leitor: loan.leitor || loan.user || loan.reader,
+            // Campos extras para compatibilidade
+            livroTitulo: loan.livroTitulo || loan.book?.title || loan.book?.titulo,
+            livroAutor: loan.livroAutor || loan.book?.author || loan.book?.autor,
+            leitorNome: loan.leitorNome || loan.user?.name || loan.user?.nome || loan.reader?.name || loan.reader?.nome
+        };
+    },
+
+    normalizeStatus(status) {
+        const statusMap = {
+            'pending': 'pendente',
+            'approved': 'ativo',
+            'active': 'ativo',
+            'rejected': 'rejeitado',
+            'returned': 'devolvido',
+            'pending_return': 'pendente_devolucao',
+            // Já em português
+            'pendente': 'pendente',
+            'ativo': 'ativo',
+            'aprovado': 'ativo',
+            'rejeitado': 'rejeitado',
+            'devolvido': 'devolvido',
+            'pendente_devolucao': 'pendente_devolucao'
+        };
+        return statusMap[status] || status;
     }
 };

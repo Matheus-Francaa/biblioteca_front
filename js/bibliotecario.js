@@ -60,7 +60,8 @@ async function loadBooks() {
         utils.showLoading('booksLoading');
 
         const response = await api.get(API_CONFIG.ENDPOINTS.LIVROS);
-        allBooks = response.livros || response;
+        const rawBooks = response.livros || response.books || response;
+        allBooks = rawBooks.map(book => utils.normalizeBook(book));
 
         displayBooks(allBooks);
         utils.hideLoading('booksLoading');
@@ -252,8 +253,12 @@ async function loadDevolucoesPendentes() {
     try {
         utils.showLoading('devolucoesLoading');
 
-        const response = await api.get(API_CONFIG.ENDPOINTS.DEVOLUCOES_PENDENTES);
-        const devolucoes = response.devolucoes || response;
+        const response = await api.get(API_CONFIG.ENDPOINTS.EMPRESTIMOS);
+        const rawLoans = response.emprestimos || response.loans || response;
+        const emprestimos = rawLoans.map(loan => utils.normalizeLoan(loan));
+
+        // Filtra apenas empréstimos com devolução pendente
+        const devolucoes = emprestimos.filter(e => e.status === 'pending_return' || e.status === 'pendente_devolucao');
 
         displayDevolucoes(devolucoes);
         utils.hideLoading('devolucoesLoading');
@@ -348,10 +353,15 @@ async function loadEmprestimosAtivos() {
         utils.showLoading('emprestimosLoading');
 
         const response = await api.get(API_CONFIG.ENDPOINTS.EMPRESTIMOS);
-        const emprestimos = response.emprestimos || response;
+        const rawLoans = response.emprestimos || response.loans || response;
+        const emprestimos = rawLoans.map(loan => utils.normalizeLoan(loan));
 
-        // Filtra apenas empréstimos ativos
-        const ativos = emprestimos.filter(e => e.status === 'ativo' || e.status === 'pendente_devolucao');
+        // Filtra apenas empréstimos ativos (não devolvidos)
+        const ativos = emprestimos.filter(e =>
+            e.status === 'active' || e.status === 'ativo' ||
+            e.status === 'approved' || e.status === 'aprovado' ||
+            e.status === 'pending_return' || e.status === 'pendente_devolucao'
+        );
 
         displayEmprestimosAtivos(ativos);
         utils.hideLoading('emprestimosLoading');

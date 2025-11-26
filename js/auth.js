@@ -15,7 +15,19 @@ const auth = {
     // Obtém o tipo de usuário (bibliotecario ou leitor)
     getUserType() {
         const user = this.getUser();
-        return user ? user.tipo : null;
+        if (!user) return null;
+
+        // Normaliza o tipo de usuário (suporta 'tipo' ou 'role')
+        let userType = user.tipo || user.role;
+
+        // Converte tipos em inglês para português
+        if (userType === 'librarian') {
+            userType = 'bibliotecario';
+        } else if (userType === 'reader') {
+            userType = 'leitor';
+        }
+
+        return userType;
     },
 
     // Salva informações de login
@@ -56,7 +68,7 @@ const auth = {
         const user = this.getUser();
         const userNameElement = document.getElementById('userName');
         if (user && userNameElement) {
-            userNameElement.textContent = user.nome || user.email;
+            userNameElement.textContent = user.nome || user.name || user.email;
         }
     }
 };

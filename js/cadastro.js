@@ -36,13 +36,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Faz requisição de cadastro para a API
-            await api.post(API_CONFIG.ENDPOINTS.CADASTRO, {
-                nome,
-                email,
-                telefone,
+            // O back-end espera campos em português: nome, email, senha, tipo
+            const payload = {
+                nome: nome,
+                email: email,
                 senha: password,
                 tipo: userType
-            });
+            };
+
+            // Adiciona telefone se foi preenchido
+            if (telefone) {
+                payload.telefone = telefone;
+            }
+
+            console.log('Enviando cadastro:', payload);
+
+            const response = await api.post(API_CONFIG.ENDPOINTS.CADASTRO, payload);
 
             // Mostra mensagem de sucesso
             utils.hideAlert('cadastroError');
@@ -58,7 +67,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (error) {
             console.error('Erro no cadastro:', error);
-            utils.showAlert('cadastroError', error.message || 'Erro ao realizar cadastro. Tente novamente.', 'error');
+
+            // Extrai a mensagem de erro mais específica
+            let errorMessage = 'Erro ao realizar cadastro. Tente novamente.';
+
+            if (error.message) {
+                errorMessage = error.message;
+            }
+
+            // Se a mensagem contém informações técnicas, torna mais amigável
+            if (errorMessage.includes('500')) {
+                errorMessage = 'Erro no servidor. Verifique se o back-end está rodando corretamente.';
+            } else if (errorMessage.includes('404')) {
+                errorMessage = 'Endpoint não encontrado. Verifique a configuração do back-end.';
+            } else if (errorMessage.includes('duplicate') || errorMessage.includes('já existe')) {
+                errorMessage = 'Este email já está cadastrado.';
+            }
+
+            utils.showAlert('cadastroError', errorMessage, 'error');
 
             // Reabilita o botão
             submitBtn.disabled = false;
