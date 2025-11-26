@@ -284,7 +284,7 @@ function closeBookDetailsModal() {
     selectedBookId = null;
 }
 
-async function solicitarEmprestimo() {
+async function solicitarEmprestimo(selectedBookId) {
     if (!selectedBookId) return;
 
     if (!confirm('Deseja solicitar o empréstimo deste livro?')) {
